@@ -1,0 +1,12 @@
+# QR文件传输系统依赖项
+# 用于在离线环境中准备venv
+
+py7zr>=0.20.0
+qrcode>=7.3.1
+pygame>=2.1.0
+Pillow>=9.0.0
+pyzbar>=0.1.9
+pyzxing>=0.5.0
+watchdog>=2.1.0
+opencv-python>=4.6.0.66
+numpy>=1.21.0
