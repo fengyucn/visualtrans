@@ -1,0 +1,272 @@
+- generic:
+  - generic [ref=f1e532]:
+    - log
+    - log
+  - generic [ref=f1e2]:
+    - generic [ref=f1e11]:
+      - heading "⚙️ 模型配置" [level=2] [ref=f1e611]
+      - generic [ref=f1e17]:
+        - generic [ref=f1e18]:
+          - paragraph [ref=f1e21]: DeepSeek API Key
+          - button "Help for DeepSeek API Key" [ref=f1e612] [cursor=pointer]
+        - generic [ref=f1e30]:
+          - textbox "DeepSeek API Key" [ref=f1e613]:
+            - /placeholder: ""
+            - text: sk-865f1ae35292438f80d036451116ac45
+          - button "Show password" [ref=f1e614] [cursor=pointer]:
+            - generic [ref=f1e33]: visibility
+      - generic [ref=f1e36]:
+        - paragraph [ref=f1e40]: API Base URL
+        - textbox "API Base URL" [ref=f1e615]:
+          - /placeholder: ""
+          - text: https://api.deepseek.com/v1
+      - generic [ref=f1e45]:
+        - paragraph [ref=f1e49]: 模型选择
+        - group [ref=f1e51]:
+          - combobox "模型选择" [ref=f1e616]: deepseek-chat
+          - button "Open" [ref=f1e617] [cursor=pointer]
+      - button [ref=f1e618] [cursor=pointer]:
+        - paragraph [ref=f1e63]: 💾 保存配置
+      - separator [ref=f1e68]
+      - heading "📋 项目信息" [level=2] [ref=f1e619]
+      - status [ref=f1e75]:
+        - generic [ref=f1e78]:
+          - paragraph [ref=f1e79]:
+            - strong [ref=f1e80]: 预测模型
+            - text: ：基础+TyG二元Logistic回归
+          - list [ref=f1e81]:
+            - listitem [ref=f1e82]: 验证集 AUC：0.8495
+            - listitem [ref=f1e83]: 5折 CV AUC：0.8788±0.0124
+            - listitem [ref=f1e84]: 样本量：1,047 名民航退休职工
+            - listitem [ref=f1e85]: 12 个输入特征
+          - paragraph [ref=f1e86]:
+            - strong [ref=f1e87]: 智能解释
+            - text: ：提示词工程 + 领域知识库 + 大模型生成
+      - separator [ref=f1e92]
+      - heading "📖 知识库来源" [level=2] [ref=f1e620]
+      - list [ref=f1e101]:
+        - listitem [ref=f1e102]: CCAR-67FS-R4 体检合格证管理规则
+        - listitem [ref=f1e103]: CCAR-121-R7 运行合格审定规则
+        - listitem [ref=f1e104]: AC-67-FS-001R2 体检鉴定医学标准细则
+        - listitem [ref=f1e105]: 中国血脂管理指南（基层版·2024）
+        - listitem [ref=f1e106]: 中国心血管病风险评估和管理指南
+    - generic [ref=f1e3]:
+      - banner [ref=f1e109]:
+        - generic [ref=f1e112]:
+          - generic [ref=f1e673]:
+            - img "Running..." [ref=f1e674]
+            - button "Stop" [ref=f1e679] [cursor=pointer]
+          - button "Main menu" [ref=f1e621] [cursor=pointer]
+      - generic [ref=f1e118]:
+        - heading "🏥 ASCVD 风险智能评估系统" [level=1] [ref=f1e622]:
+          - text: 🏥 ASCVD 风险智能评估系统
+          - generic [ref=f1e124]:
+            - link "Link to heading":
+              - /url: "#ascvd"
+        - paragraph [ref=f1e129]: 基于 TyG 指数与 Logistic 回归的民航退休职工心血管风险预测及智能解释
+        - separator [ref=f1e134]
+        - heading "📝 体检数据输入" [level=2] [ref=f1e623]:
+          - text: 📝 体检数据输入
+          - generic [ref=f1e140]:
+            - link "Link to heading":
+              - /url: "#9317677"
+        - generic [ref=f1e142]:
+          - generic [ref=f1e144]:
+            - heading "👤 基本信息" [level=3] [ref=f1e624]:
+              - text: 👤 基本信息
+              - generic [ref=f1e155]:
+                - link "Link to heading":
+                  - /url: "#2a8a8814"
+            - generic [ref=f1e157]:
+              - paragraph [ref=f1e161]: 姓名
+              - textbox "姓名" [ref=f1e625]:
+                - /placeholder: 请输入受检者姓名
+                - text: 林建国
+            - generic [ref=f1e166]:
+              - paragraph [ref=f1e170]: 性别
+              - radiogroup "性别" [ref=f1e626]:
+                - generic [ref=f1e172] [cursor=pointer]:
+                  - radio "男" [checked] [ref=f1e627]
+                  - paragraph [ref=f1e180]: 男
+                - generic [ref=f1e181] [cursor=pointer]:
+                  - radio "女" [ref=f1e628]
+                  - paragraph [ref=f1e189]: 女
+            - generic [ref=f1e191]:
+              - paragraph [ref=f1e195]: 年龄（岁）
+              - generic [ref=f1e197]:
+                - spinbutton "年龄（岁）" [ref=f1e629]: "66"
+                - generic [ref=f1e199]:
+                  - button "Decrement" [ref=f1e630] [cursor=pointer]
+                  - button "Increment" [ref=f1e631] [cursor=pointer]
+            - generic [ref=f1e207]:
+              - paragraph [ref=f1e211]: BMI
+              - generic [ref=f1e213]:
+                - spinbutton "BMI" [ref=f1e632]: "24.00"
+                - generic [ref=f1e215]:
+                  - button "Decrement" [ref=f1e633] [cursor=pointer]
+                  - button "Increment" [ref=f1e634] [cursor=pointer]
+            - generic [ref=f1e223]:
+              - paragraph [ref=f1e227]: 退休前岗位类别
+              - group [ref=f1e229]:
+                - combobox "退休前岗位类别" [ref=f1e230]: 地面服务人员
+                - button "Open" [ref=f1e635] [cursor=pointer]
+            - separator [ref=f1e239]
+            - paragraph [ref=f1e244]:
+              - strong [ref=f1e245]: 📋 制度依据
+              - text: ：机场运营管理体系（各机场集团岗位设置标准）；CCAR-339-R1 民用航空安全检查规则
+            - paragraph [ref=f1e250]:
+              - strong [ref=f1e251]: 👷 涵盖岗位
+              - text: ：值机员, 安检员, 行李搬运员, 配餐人员, 机坪地勤人员
+            - paragraph [ref=f1e256]:
+              - strong [ref=f1e257]: 🔄 作息模式
+              - text: ：轮班制（航班起降时段覆盖早5至晚12+夜班）
+          - generic [ref=f1e259]:
+            - heading "🩸 血脂与血糖" [level=3] [ref=f1e636]:
+              - text: 🩸 血脂与血糖
+              - generic [ref=f1e270]:
+                - link "Link to heading":
+                  - /url: "#183044ec"
+            - generic [ref=f1e272]:
+              - paragraph [ref=f1e276]: 甘油三酯 TG（mmol/L）
+              - generic [ref=f1e278]:
+                - spinbutton "甘油三酯 TG（mmol/L）" [ref=f1e637]: "1.40"
+                - generic [ref=f1e280]:
+                  - button "Decrement" [ref=f1e638] [cursor=pointer]
+                  - button "Increment" [ref=f1e639] [cursor=pointer]
+            - generic [ref=f1e288]:
+              - paragraph [ref=f1e292]: 空腹血糖 GLU（mmol/L）
+              - generic [ref=f1e294]:
+                - spinbutton "空腹血糖 GLU（mmol/L）" [ref=f1e640]: "5.60"
+                - generic [ref=f1e296]:
+                  - button "Decrement" [ref=f1e641] [cursor=pointer]
+                  - button "Increment" [ref=f1e642] [cursor=pointer]
+            - generic [ref=f1e305]:
+              - paragraph [ref=f1e308]: 🔥 TyG指数（自动计算）
+              - paragraph [ref=f1e311]: "8.7415"
+            - generic [ref=f1e313]:
+              - paragraph [ref=f1e317]: 低密度脂蛋白 LDL-C（mmol/L）
+              - generic [ref=f1e319]:
+                - spinbutton "低密度脂蛋白 LDL-C（mmol/L）" [ref=f1e643]: "3.20"
+                - generic [ref=f1e321]:
+                  - button "Decrement" [ref=f1e644] [cursor=pointer]
+                  - button "Increment" [ref=f1e645] [cursor=pointer]
+            - generic [ref=f1e329]:
+              - paragraph [ref=f1e333]: 高密度脂蛋白 HDL-C（mmol/L）
+              - generic [ref=f1e335]:
+                - spinbutton "高密度脂蛋白 HDL-C（mmol/L）" [ref=f1e646]: "0.95"
+                - generic [ref=f1e337]:
+                  - button "Decrement" [ref=f1e647] [cursor=pointer]
+                  - button "Increment" [ref=f1e648] [cursor=pointer]
+            - separator [ref=f1e348]
+            - paragraph [ref=f1e353]:
+              - strong [ref=f1e354]: LDL-C 异常
+              - text: ：✅ 否（≥3.4 mmol/L）
+            - paragraph [ref=f1e359]:
+              - strong [ref=f1e360]: HDL-C 异常
+              - text: ：⚠️ 是（男<1.0/女<1.3 mmol/L）
+          - generic [ref=f1e362]:
+            - heading "🔍 其他指标" [level=3] [ref=f1e649]:
+              - text: 🔍 其他指标
+              - generic [ref=f1e373]:
+                - link "Link to heading":
+                  - /url: "#8987dc09"
+            - generic [ref=f1e375]:
+              - paragraph [ref=f1e379]: 谷丙转氨酶 ALT（U/L）
+              - generic [ref=f1e381]:
+                - spinbutton "谷丙转氨酶 ALT（U/L）" [ref=f1e650]: "30"
+                - generic [ref=f1e383]:
+                  - button "Decrement" [ref=f1e651] [cursor=pointer]
+                  - button "Increment" [ref=f1e652] [cursor=pointer]
+            - generic [ref=f1e391]:
+              - paragraph [ref=f1e395]: 淋巴细胞百分数 LYM%（%）
+              - generic [ref=f1e397]:
+                - spinbutton "淋巴细胞百分数 LYM%（%）" [ref=f1e653]: "18.00"
+                - generic [ref=f1e399]:
+                  - button "Decrement" [ref=f1e654] [cursor=pointer]
+                  - button "Increment" [ref=f1e655] [cursor=pointer]
+            - generic [ref=f1e407]:
+              - paragraph [ref=f1e411]: 平均红细胞体积 MCV（fL）
+              - generic [ref=f1e413]:
+                - spinbutton "平均红细胞体积 MCV（fL）" [ref=f1e656]: "92.00"
+                - generic [ref=f1e415]:
+                  - button "Decrement" [ref=f1e657] [cursor=pointer]
+                  - button "Increment" [ref=f1e658] [cursor=pointer]
+            - generic [ref=f1e423]:
+              - paragraph [ref=f1e427]: 嗜碱性粒细胞比率 BASO%（%）
+              - generic [ref=f1e429]:
+                - spinbutton "嗜碱性粒细胞比率 BASO%（%）" [ref=f1e659]: "0.60"
+                - generic [ref=f1e431]:
+                  - button "Decrement" [ref=f1e660] [cursor=pointer]
+                  - button "Increment" [ref=f1e661] [cursor=pointer]
+            - generic [ref=f1e439]:
+              - paragraph [ref=f1e443]: 收缩压 SBP（mmHg）
+              - generic [ref=f1e445]:
+                - spinbutton "收缩压 SBP（mmHg）" [ref=f1e662]: "130"
+                - generic [ref=f1e447]:
+                  - button "Decrement" [ref=f1e663] [cursor=pointer]
+                  - button "Increment" [ref=f1e664] [cursor=pointer]
+            - generic [ref=f1e455]:
+              - paragraph [ref=f1e459]: 舒张压 DBP（mmHg）
+              - generic [ref=f1e461]:
+                - spinbutton "舒张压 DBP（mmHg）" [ref=f1e665]: "82"
+                - generic [ref=f1e463]:
+                  - button "Decrement" [ref=f1e666] [cursor=pointer]
+                  - button "Increment" [ref=f1e667] [cursor=pointer]
+            - generic [ref=f1e471]:
+              - paragraph [ref=f1e475]: 腰臀比 WHR
+              - generic [ref=f1e477]:
+                - spinbutton "腰臀比 WHR" [ref=f1e668]: "0.92"
+                - generic [ref=f1e479]:
+                  - button "Decrement" [ref=f1e669] [cursor=pointer]
+                  - button "Increment" [ref=f1e670] [cursor=pointer]
+            - separator [ref=f1e490]
+            - paragraph [ref=f1e495]:
+              - strong [ref=f1e496]: ALT 异常
+              - text: ：✅ 否（≥50 U/L）
+            - paragraph [ref=f1e501]:
+              - strong [ref=f1e502]: 血压 异常
+              - text: ：✅ 否（≥140/90 mmHg）
+            - paragraph [ref=f1e507]:
+              - strong [ref=f1e508]: 腰臀比 异常
+              - text: ：⚠️ 是（男≥0.90/女≥0.85）
+        - separator [ref=f1e513]
+        - button [active] [ref=f1e671] [cursor=pointer]:
+          - paragraph [ref=f1e520]: 🔍 开始预测与智能解释
+        - heading "📊 预测结果" [level=2] [ref=f1e683]:
+          - text: 📊 预测结果
+          - generic [ref=f1e684]:
+            - link "Link to heading":
+              - /url: "#50e81536"
+        - generic [ref=f1e686]:
+          - generic [ref=f1e691]:
+            - paragraph [ref=f1e694]: ASCVD 高危概率
+            - paragraph [ref=f1e697]: 70.8%
+            - paragraph [ref=f1e704]: 模型输出：70.8%
+          - generic [ref=f1e705]: 风险等级高危
+          - generic [ref=f1e716]:
+            - paragraph [ref=f1e719]: TyG 指数
+            - paragraph [ref=f1e722]: "8.7415"
+        - heading "📈 特征贡献分析" [level=3] [ref=f1e727]:
+          - text: 📈 特征贡献分析
+          - generic [ref=f1e728]:
+            - link "Link to heading":
+              - /url: "#18452515"
+        - generic [ref=f1e733]:
+          - button "Show/hide columns" [ref=f1e737] [cursor=pointer]
+          - button "Download as CSV" [ref=f1e743] [cursor=pointer]
+          - button "Search" [ref=f1e749] [cursor=pointer]
+          - button "Fullscreen" [ref=f1e755] [cursor=pointer]
+        - heading "🚨 异常指标" [level=3] [ref=f1e771]:
+          - text: 🚨 异常指标
+          - generic [ref=f1e772]:
+            - link "Link to heading":
+              - /url: "#d2943a85"
+        - generic [ref=f1e777]:
+          - text: 当前异常指标：
+          - strong [ref=f1e778]: 高密度脂蛋白异常, 淋巴细胞百分数异常, 腰臀比异常
+        - heading "🧠 智能解释与干预建议" [level=2] [ref=f1e783]:
+          - text: 🧠 智能解释与干预建议
+          - generic [ref=f1e784]:
+            - link "Link to heading":
+              - /url: "#6e83503c"
+        - paragraph [ref=f1e792]: 正在调用大模型生成智能解释，请稍候...

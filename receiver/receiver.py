@@ -38,12 +38,20 @@ except ImportError as e:
         print(f"错误: 导入pyzbar失败: {e}")
         sys.exit(1)
 
-# 尝试导入pyzxing作为备选QR码解码器
+from pyzbar.pyzbar import ZBarSymbol
+_PYZBAR_HAS_SYMBOLS = True
+
+try:
+    import zxingcpp
+    ZXINGCPP_AVAILABLE = True
+except ImportError:
+    ZXINGCPP_AVAILABLE = False
+
 try:
     from pyzxing import BarCodeReader
-    ZXING_AVAILABLE = True
+    PYZXING_AVAILABLE = True
 except ImportError:
-    ZXING_AVAILABLE = False
+    PYZXING_AVAILABLE = False
 from watchdog.observers import Observer
 from watchdog.events import FileSystemEventHandler
 
@@ -201,64 +209,50 @@ class QRImageProcessor:
     
     def __init__(self):
         """初始化图像处理器"""
-        # 初始化ZXing读取器（如果可用）
-        self.zxing_reader = None
-        if ZXING_AVAILABLE:
+        self.pyzxing_reader = None
+        if PYZXING_AVAILABLE:
             try:
-                self.zxing_reader = BarCodeReader()
+                self.pyzxing_reader = BarCodeReader()
             except Exception as e:
-                print(f"ZXing初始化失败: {e}")
+                print(f"pyzxing初始化失败: {e}")
     
-    def preprocess_image(self, image):
+    def preprocess_image(self, gray):
         """
-        图像预处理
+        图像预处理（自适应阈值 + 透视校正）
+        仅在裸图解码失败时调用，用于处理退化图像（摄像头拍摄、反光等）。
         
         Args:
-            image: OpenCV图像
+            gray: 灰度图像
         
         Returns:
-            处理后的图像
+            处理后的灰度图像
         """
-        # 转换为灰度图
-        gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
-        
-        # 自适应阈值处理
         thresh = cv2.adaptiveThreshold(
-            gray, 255, cv2.ADAPTIVE_THRESH_GAUSSIAN_C, 
+            gray, 255, cv2.ADAPTIVE_THRESH_GAUSSIAN_C,
             cv2.THRESH_BINARY, 11, 2
         )
         
-        # 尝试透视校正
         try:
-            # 查找轮廓
             contours, _ = cv2.findContours(
                 thresh, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE
             )
-            
             if contours:
-                # 找到最大的轮廓
                 max_contour = max(contours, key=cv2.contourArea)
-                
-                # 近似轮廓
                 epsilon = 0.02 * cv2.arcLength(max_contour, True)
                 approx = cv2.approxPolyDP(max_contour, epsilon, True)
                 
-                # 如果近似轮廓有4个点，认为是矩形
                 if len(approx) == 4:
-                    # 排序点
                     pts = approx.reshape(4, 2)
                     rect = np.zeros((4, 2), dtype="float32")
                     
-                    # 计算左上、右上、右下、左下点
                     s = pts.sum(axis=1)
-                    rect[0] = pts[np.argmin(s)]  # 左上
-                    rect[2] = pts[np.argmax(s)]  # 右下
+                    rect[0] = pts[np.argmin(s)]
+                    rect[2] = pts[np.argmax(s)]
                     
                     diff = np.diff(pts, axis=1)
-                    rect[1] = pts[np.argmin(diff)]  # 右上
-                    rect[3] = pts[np.argmax(diff)]  # 左下
+                    rect[1] = pts[np.argmin(diff)]
+                    rect[3] = pts[np.argmax(diff)]
                     
-                    # 计算宽度和高度
                     widthA = np.sqrt(((rect[2][0] - rect[3][0]) ** 2) + ((rect[2][1] - rect[3][1]) ** 2))
                     widthB = np.sqrt(((rect[1][0] - rect[0][0]) ** 2) + ((rect[1][1] - rect[0][1]) ** 2))
                     maxWidth = max(int(widthA), int(widthB))
@@ -267,7 +261,6 @@ class QRImageProcessor:
                     heightB = np.sqrt(((rect[0][0] - rect[3][0]) ** 2) + ((rect[0][1] - rect[3][1]) ** 2))
                     maxHeight = max(int(heightA), int(heightB))
                     
-                    # 透视变换
                     dst = np.array([
                         [0, 0],
                         [maxWidth - 1, 0],
@@ -277,17 +270,72 @@ class QRImageProcessor:
                     
                     M = cv2.getPerspectiveTransform(rect, dst)
                     warped = cv2.warpPerspective(gray, M, (maxWidth, maxHeight))
-                    
                     return warped
         except Exception as e:
             print(f"透视校正失败: {e}")
         
-        # 如果透视校正失败，返回原始灰度图
         return gray
+    
+    def _try_decode(self, gray):
+        """
+        尝试用所有引擎解码给定灰度图像，首个成功即返回。
+        
+        Returns:
+            结果列表，空列表表示全部失败
+        """
+        if ZXINGCPP_AVAILABLE:
+            try:
+                zxing_results = zxingcpp.read_barcodes(gray)
+                if zxing_results:
+                    results = []
+                    for r in zxing_results:
+                        if r.text:
+                            results.append({"data": r.text, "engine": "zxingcpp"})
+                    if results:
+                        return results
+            except Exception as e:
+                print(f"zxingcpp解码出错: {e}")
+        
+        try:
+            pyzbar_results = pyzbar_decode(gray, symbols=[ZBarSymbol.QRCODE] if _PYZBAR_HAS_SYMBOLS else [])
+            if pyzbar_results:
+                results = []
+                for r in pyzbar_results:
+                    try:
+                        results.append({"data": r.data.decode('utf-8'), "engine": "pyzbar"})
+                    except Exception as decode_err:
+                        print(f"pyzbar数据解码失败: {decode_err}")
+                if results:
+                    return results
+        except Exception as e:
+            print(f"pyzbar解码失败: {e}")
+        
+        if self.pyzxing_reader:
+            try:
+                temp_path = f"/tmp/qr_decode_{os.getpid()}.png"
+                cv2.imwrite(temp_path, gray)
+                zxing_results = self.pyzxing_reader.decode(temp_path)
+                try:
+                    os.remove(temp_path)
+                except OSError:
+                    pass
+                if zxing_results:
+                    results = []
+                    for r in zxing_results:
+                        if 'raw' in r:
+                            results.append({"data": r['raw'], "engine": "pyzxing"})
+                    if results:
+                        return results
+            except Exception as e:
+                print(f"pyzxing解码失败: {e}")
+        
+        return []
     
     def decode_qr_code(self, image_path):
         """
-        解码QR码
+        解码QR码（短路策略 + 预处理降级）
+        
+        先用原始灰度图解码，失败后启用预处理（阈值+透视校正）再试一次。
         
         Args:
             image_path: 图像路径
@@ -295,68 +343,27 @@ class QRImageProcessor:
         Returns:
             解码结果列表
         """
-        results = []
-        
         try:
-            # 读取图像
-            image = cv2.imread(str(image_path))
+            image = cv2.imread(str(image_path), cv2.IMREAD_GRAYSCALE)
             if image is None:
                 print(f"无法读取图像: {image_path}")
                 return []
-            
-            # 预处理图像
-            processed_image = self.preprocess_image(image)
-            
-            # 使用pyzbar解码
-            try:
-                pyzbar_results = pyzbar_decode(processed_image)
-                for result in pyzbar_results:
-                    try:
-                        data = result.data.decode('utf-8')
-                        results.append({"data": data, "engine": "pyzbar"})
-                    except Exception as decode_err:
-                        print(f"pyzbar数据解码失败: {decode_err}")
-                        continue
-            except Exception as e:
-                print(f"pyzbar解码过程中出现警告或错误: {e}")
-                # 继续尝试其他解码器
-            
-            # 使用ZXing解码（如果可用）
-            if self.zxing_reader:
-                # 保存处理后的图像为临时文件
-                temp_path = f"/tmp/processed_{os.path.basename(image_path)}"
-                cv2.imwrite(temp_path, processed_image)
-                
-                zxing_results = self.zxing_reader.decode(temp_path)
-                for result in zxing_results:
-                    if 'raw' in result:
-                        data = result['raw']
-                        results.append({"data": data, "engine": "zxing"})
-                
-                # 删除临时文件
-                try:
-                    os.remove(temp_path)
-                except:
-                    pass
-            
-            # 使用OpenCV的QRCodeDetector
-            qr_detector = cv2.QRCodeDetector()
-            data, bbox, _ = qr_detector.detectAndDecode(processed_image)
-            if data:
-                results.append({"data": data, "engine": "opencv"})
-            
         except Exception as e:
             print(f"解码QR码时出错: {e}")
+            return []
         
-        # 结果去重
-        unique_results = []
-        seen_data = set()
-        for result in results:
-            if result["data"] not in seen_data:
-                seen_data.add(result["data"])
-                unique_results.append(result)
+        # 第一轮：原始灰度图
+        results = self._try_decode(image)
+        if results:
+            return results
         
-        return unique_results
+        # 第二轮：预处理后重试
+        preprocessed = self.preprocess_image(image)
+        results = self._try_decode(preprocessed)
+        if results:
+            print(f"预处理后解码成功 (来源: {image_path})")
+        
+        return results
 
 
 class QRReceiver:

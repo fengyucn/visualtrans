@@ -1,0 +1,600 @@
+- generic:
+  - generic [ref=f1e532]:
+    - log
+    - log
+  - generic [ref=f1e2]:
+    - generic [ref=f1e11]:
+      - heading "⚙️ 模型配置" [level=2] [ref=f1e611]
+      - generic [ref=f1e17]:
+        - generic [ref=f1e18]:
+          - paragraph [ref=f1e21]: DeepSeek API Key
+          - button "Help for DeepSeek API Key" [ref=f1e612] [cursor=pointer]
+        - generic [ref=f1e30]:
+          - textbox "DeepSeek API Key" [ref=f1e613]:
+            - /placeholder: ""
+            - text: sk-865f1ae35292438f80d036451116ac45
+          - button "Show password" [ref=f1e614] [cursor=pointer]:
+            - generic [ref=f1e33]: visibility
+      - generic [ref=f1e36]:
+        - paragraph [ref=f1e40]: API Base URL
+        - textbox "API Base URL" [ref=f1e615]:
+          - /placeholder: ""
+          - text: https://api.deepseek.com/v1
+      - generic [ref=f1e45]:
+        - paragraph [ref=f1e49]: 模型选择
+        - group [ref=f1e51]:
+          - combobox "模型选择" [ref=f1e616]: deepseek-chat
+          - button "Open" [ref=f1e617] [cursor=pointer]
+      - button [ref=f1e618] [cursor=pointer]:
+        - paragraph [ref=f1e63]: 💾 保存配置
+      - separator [ref=f1e68]
+      - heading "📋 项目信息" [level=2] [ref=f1e619]
+      - status [ref=f1e75]:
+        - generic [ref=f1e78]:
+          - paragraph [ref=f1e79]:
+            - strong [ref=f1e80]: 预测模型
+            - text: ：基础+TyG二元Logistic回归
+          - list [ref=f1e81]:
+            - listitem [ref=f1e82]: 验证集 AUC：0.8495
+            - listitem [ref=f1e83]: 5折 CV AUC：0.8788±0.0124
+            - listitem [ref=f1e84]: 样本量：1,047 名民航退休职工
+            - listitem [ref=f1e85]: 12 个输入特征
+          - paragraph [ref=f1e86]:
+            - strong [ref=f1e87]: 智能解释
+            - text: ：提示词工程 + 领域知识库 + 大模型生成
+      - separator [ref=f1e92]
+      - heading "📖 知识库来源" [level=2] [ref=f1e620]
+      - list [ref=f1e101]:
+        - listitem [ref=f1e102]: CCAR-67FS-R4 体检合格证管理规则
+        - listitem [ref=f1e103]: CCAR-121-R7 运行合格审定规则
+        - listitem [ref=f1e104]: AC-67-FS-001R2 体检鉴定医学标准细则
+        - listitem [ref=f1e105]: 中国血脂管理指南（基层版·2024）
+        - listitem [ref=f1e106]: 中国心血管病风险评估和管理指南
+    - generic [ref=f1e3]:
+      - banner [ref=f1e109]:
+        - button "Main menu" [ref=f1e621] [cursor=pointer]
+      - generic [ref=f1e118]:
+        - heading "🏥 ASCVD 风险智能评估系统" [level=1] [ref=f1e622]:
+          - text: 🏥 ASCVD 风险智能评估系统
+          - generic [ref=f1e124]:
+            - link "Link to heading":
+              - /url: "#ascvd"
+        - paragraph [ref=f1e129]: 基于 TyG 指数与 Logistic 回归的民航退休职工心血管风险预测及智能解释
+        - separator [ref=f1e134]
+        - heading "📝 体检数据输入" [level=2] [ref=f1e623]:
+          - text: 📝 体检数据输入
+          - generic [ref=f1e140]:
+            - link "Link to heading":
+              - /url: "#9317677"
+        - generic [ref=f1e142]:
+          - generic [ref=f1e144]:
+            - heading "👤 基本信息" [level=3] [ref=f1e624]:
+              - text: 👤 基本信息
+              - generic [ref=f1e155]:
+                - link "Link to heading":
+                  - /url: "#2a8a8814"
+            - generic [ref=f1e157]:
+              - paragraph [ref=f1e161]: 姓名
+              - textbox "姓名" [ref=f1e625]:
+                - /placeholder: 请输入受检者姓名
+                - text: 林建国
+            - generic [ref=f1e166]:
+              - paragraph [ref=f1e170]: 性别
+              - radiogroup "性别" [ref=f1e626]:
+                - generic [ref=f1e172] [cursor=pointer]:
+                  - radio "男" [checked] [ref=f1e627]
+                  - paragraph [ref=f1e180]: 男
+                - generic [ref=f1e181] [cursor=pointer]:
+                  - radio "女" [ref=f1e628]
+                  - paragraph [ref=f1e189]: 女
+            - generic [ref=f1e191]:
+              - paragraph [ref=f1e195]: 年龄（岁）
+              - generic [ref=f1e197]:
+                - spinbutton "年龄（岁）" [ref=f1e629]: "66"
+                - generic [ref=f1e199]:
+                  - button "Decrement" [ref=f1e630] [cursor=pointer]
+                  - button "Increment" [ref=f1e631] [cursor=pointer]
+            - generic [ref=f1e207]:
+              - paragraph [ref=f1e211]: BMI
+              - generic [ref=f1e213]:
+                - spinbutton "BMI" [ref=f1e632]: "24.00"
+                - generic [ref=f1e215]:
+                  - button "Decrement" [ref=f1e633] [cursor=pointer]
+                  - button "Increment" [ref=f1e634] [cursor=pointer]
+            - generic [ref=f1e223]:
+              - paragraph [ref=f1e227]: 退休前岗位类别
+              - group [ref=f1e229]:
+                - combobox "退休前岗位类别" [ref=f1e230]: 地面服务人员
+                - button "Open" [ref=f1e635] [cursor=pointer]
+            - separator [ref=f1e239]
+            - paragraph [ref=f1e244]:
+              - strong [ref=f1e245]: 📋 制度依据
+              - text: ：机场运营管理体系（各机场集团岗位设置标准）；CCAR-339-R1 民用航空安全检查规则
+            - paragraph [ref=f1e250]:
+              - strong [ref=f1e251]: 👷 涵盖岗位
+              - text: ：值机员, 安检员, 行李搬运员, 配餐人员, 机坪地勤人员
+            - paragraph [ref=f1e256]:
+              - strong [ref=f1e257]: 🔄 作息模式
+              - text: ：轮班制（航班起降时段覆盖早5至晚12+夜班）
+          - generic [ref=f1e259]:
+            - heading "🩸 血脂与血糖" [level=3] [ref=f1e636]:
+              - text: 🩸 血脂与血糖
+              - generic [ref=f1e270]:
+                - link "Link to heading":
+                  - /url: "#183044ec"
+            - generic [ref=f1e272]:
+              - paragraph [ref=f1e276]: 甘油三酯 TG（mmol/L）
+              - generic [ref=f1e278]:
+                - spinbutton "甘油三酯 TG（mmol/L）" [ref=f1e637]: "1.40"
+                - generic [ref=f1e280]:
+                  - button "Decrement" [ref=f1e638] [cursor=pointer]
+                  - button "Increment" [ref=f1e639] [cursor=pointer]
+            - generic [ref=f1e288]:
+              - paragraph [ref=f1e292]: 空腹血糖 GLU（mmol/L）
+              - generic [ref=f1e294]:
+                - spinbutton "空腹血糖 GLU（mmol/L）" [ref=f1e640]: "5.60"
+                - generic [ref=f1e296]:
+                  - button "Decrement" [ref=f1e641] [cursor=pointer]
+                  - button "Increment" [ref=f1e642] [cursor=pointer]
+            - generic [ref=f1e305]:
+              - paragraph [ref=f1e308]: 🔥 TyG指数（自动计算）
+              - paragraph [ref=f1e311]: "8.7415"
+            - generic [ref=f1e313]:
+              - paragraph [ref=f1e317]: 低密度脂蛋白 LDL-C（mmol/L）
+              - generic [ref=f1e319]:
+                - spinbutton "低密度脂蛋白 LDL-C（mmol/L）" [ref=f1e643]: "3.20"
+                - generic [ref=f1e321]:
+                  - button "Decrement" [ref=f1e644] [cursor=pointer]
+                  - button "Increment" [ref=f1e645] [cursor=pointer]
+            - generic [ref=f1e329]:
+              - paragraph [ref=f1e333]: 高密度脂蛋白 HDL-C（mmol/L）
+              - generic [ref=f1e335]:
+                - spinbutton "高密度脂蛋白 HDL-C（mmol/L）" [ref=f1e646]: "0.95"
+                - generic [ref=f1e337]:
+                  - button "Decrement" [ref=f1e647] [cursor=pointer]
+                  - button "Increment" [ref=f1e648] [cursor=pointer]
+            - separator [ref=f1e348]
+            - paragraph [ref=f1e353]:
+              - strong [ref=f1e354]: LDL-C 异常
+              - text: ：✅ 否（≥3.4 mmol/L）
+            - paragraph [ref=f1e359]:
+              - strong [ref=f1e360]: HDL-C 异常
+              - text: ：⚠️ 是（男<1.0/女<1.3 mmol/L）
+          - generic [ref=f1e362]:
+            - heading "🔍 其他指标" [level=3] [ref=f1e649]:
+              - text: 🔍 其他指标
+              - generic [ref=f1e373]:
+                - link "Link to heading":
+                  - /url: "#8987dc09"
+            - generic [ref=f1e375]:
+              - paragraph [ref=f1e379]: 谷丙转氨酶 ALT（U/L）
+              - generic [ref=f1e381]:
+                - spinbutton "谷丙转氨酶 ALT（U/L）" [ref=f1e650]: "30"
+                - generic [ref=f1e383]:
+                  - button "Decrement" [ref=f1e651] [cursor=pointer]
+                  - button "Increment" [ref=f1e652] [cursor=pointer]
+            - generic [ref=f1e391]:
+              - paragraph [ref=f1e395]: 淋巴细胞百分数 LYM%（%）
+              - generic [ref=f1e397]:
+                - spinbutton "淋巴细胞百分数 LYM%（%）" [ref=f1e653]: "18.00"
+                - generic [ref=f1e399]:
+                  - button "Decrement" [ref=f1e654] [cursor=pointer]
+                  - button "Increment" [ref=f1e655] [cursor=pointer]
+            - generic [ref=f1e407]:
+              - paragraph [ref=f1e411]: 平均红细胞体积 MCV（fL）
+              - generic [ref=f1e413]:
+                - spinbutton "平均红细胞体积 MCV（fL）" [ref=f1e656]: "92.00"
+                - generic [ref=f1e415]:
+                  - button "Decrement" [ref=f1e657] [cursor=pointer]
+                  - button "Increment" [ref=f1e658] [cursor=pointer]
+            - generic [ref=f1e423]:
+              - paragraph [ref=f1e427]: 嗜碱性粒细胞比率 BASO%（%）
+              - generic [ref=f1e429]:
+                - spinbutton "嗜碱性粒细胞比率 BASO%（%）" [ref=f1e659]: "0.60"
+                - generic [ref=f1e431]:
+                  - button "Decrement" [ref=f1e660] [cursor=pointer]
+                  - button "Increment" [ref=f1e661] [cursor=pointer]
+            - generic [ref=f1e439]:
+              - paragraph [ref=f1e443]: 收缩压 SBP（mmHg）
+              - generic [ref=f1e445]:
+                - spinbutton "收缩压 SBP（mmHg）" [ref=f1e662]: "130"
+                - generic [ref=f1e447]:
+                  - button "Decrement" [ref=f1e663] [cursor=pointer]
+                  - button "Increment" [ref=f1e664] [cursor=pointer]
+            - generic [ref=f1e455]:
+              - paragraph [ref=f1e459]: 舒张压 DBP（mmHg）
+              - generic [ref=f1e461]:
+                - spinbutton "舒张压 DBP（mmHg）" [ref=f1e665]: "82"
+                - generic [ref=f1e463]:
+                  - button "Decrement" [ref=f1e666] [cursor=pointer]
+                  - button "Increment" [ref=f1e667] [cursor=pointer]
+            - generic [ref=f1e471]:
+              - paragraph [ref=f1e475]: 腰臀比 WHR
+              - generic [ref=f1e477]:
+                - spinbutton "腰臀比 WHR" [ref=f1e668]: "0.92"
+                - generic [ref=f1e479]:
+                  - button "Decrement" [ref=f1e669] [cursor=pointer]
+                  - button "Increment" [ref=f1e670] [cursor=pointer]
+            - separator [ref=f1e490]
+            - paragraph [ref=f1e495]:
+              - strong [ref=f1e496]: ALT 异常
+              - text: ：✅ 否（≥50 U/L）
+            - paragraph [ref=f1e501]:
+              - strong [ref=f1e502]: 血压 异常
+              - text: ：✅ 否（≥140/90 mmHg）
+            - paragraph [ref=f1e507]:
+              - strong [ref=f1e508]: 腰臀比 异常
+              - text: ：⚠️ 是（男≥0.90/女≥0.85）
+        - separator [ref=f1e513]
+        - button [ref=f1e671] [cursor=pointer]:
+          - paragraph [ref=f1e520]: 🔍 开始预测与智能解释
+        - heading "📊 预测结果" [level=2] [ref=f1e683]:
+          - text: 📊 预测结果
+          - generic [ref=f1e684]:
+            - link "Link to heading":
+              - /url: "#50e81536"
+        - generic [ref=f1e686]:
+          - generic [ref=f1e691]:
+            - paragraph [ref=f1e694]: ASCVD 高危概率
+            - paragraph [ref=f1e697]: 70.8%
+            - paragraph [ref=f1e704]: 模型输出：70.8%
+          - generic [ref=f1e705]: 风险等级高危
+          - generic [ref=f1e716]:
+            - paragraph [ref=f1e719]: TyG 指数
+            - paragraph [ref=f1e722]: "8.7415"
+        - heading "📈 特征贡献分析" [level=3] [ref=f1e727]:
+          - text: 📈 特征贡献分析
+          - generic [ref=f1e728]:
+            - link "Link to heading":
+              - /url: "#18452515"
+        - generic [ref=f1e733]:
+          - button "Show/hide columns" [ref=f1e737] [cursor=pointer]
+          - button "Download as CSV" [ref=f1e743] [cursor=pointer]
+          - button "Search" [ref=f1e749] [cursor=pointer]
+          - button "Fullscreen" [ref=f1e755] [cursor=pointer]
+        - heading "🚨 异常指标" [level=3] [ref=f1e771]:
+          - text: 🚨 异常指标
+          - generic [ref=f1e772]:
+            - link "Link to heading":
+              - /url: "#d2943a85"
+        - generic [ref=f1e777]:
+          - text: 当前异常指标：
+          - strong [ref=f1e778]: 高密度脂蛋白异常, 淋巴细胞百分数异常, 腰臀比异常
+        - heading "🧠 智能解释与干预建议" [level=2] [ref=f1e783]:
+          - text: 🧠 智能解释与干预建议
+          - generic [ref=f1e784]:
+            - link "Link to heading":
+              - /url: "#6e83503c"
+        - generic [ref=f1e803]:
+          - paragraph [ref=f1e804]: 好的，请放心，我会以一名熟悉民航职业健康管理的临床医生和健康科普专家的身份，用您能轻松理解的语言，为您详细解读这份评估报告。
+          - heading "1. 概率解读" [level=3] [ref=f1e806]:
+            - text: 1. 概率解读
+            - generic [ref=f1e807]:
+              - link "Link to heading":
+                - /url: "#1"
+          - paragraph [ref=f1e808]:
+            - text: 您好，这份评估显示您未来发生心血管事件（比如心梗、脑梗）的“高危概率”为
+            - strong [ref=f1e809]: 70.8%
+            - text: 。这可以理解为：在
+            - strong [ref=f1e810]: 100位
+            - text: 和您年龄、身体状况、生活习惯都相似的退休民航地面服务人员中，大约有
+            - strong [ref=f1e811]: 71位
+            - text: 在未来10年内可能会遇到这类问题。这是一个需要您
+            - strong [ref=f1e812]: 高度重视
+            - text: 的信号，但请不必恐慌，因为早期发现并积极干预，完全有机会扭转局面。
+          - heading "2. 关键风险来源" [level=3] [ref=f1e814]:
+            - text: 2. 关键风险来源
+            - generic [ref=f1e815]:
+              - link "Link to heading":
+                - /url: "#2"
+          - paragraph [ref=f1e816]: 您的风险主要来自三个关键指标，它们像“三驾马车”一样推高了您的风险：
+          - list [ref=f1e817]:
+            - listitem [ref=f1e818]:
+              - strong [ref=f1e819]: TyG指数（贡献最大）
+              - text: ：这是“甘油三酯-葡萄糖指数”，是评估您身体对糖分利用效率（即“胰岛素抵抗”）的“超级指标”。您的TyG指数为
+              - strong [ref=f1e820]: "8.74"
+              - text: ，这个数值偏高，说明您的身体细胞对胰岛素不那么敏感了，导致血糖和血脂代谢都出了问题。这比单看血糖或血脂更能预测心血管风险。
+            - listitem [ref=f1e821]:
+              - strong [ref=f1e822]: 腰臀比异常（0.92）
+              - text: ：您的腰围比臀围大，属于“腹型肥胖”，也就是内脏脂肪过多。这些“坏”脂肪会直接释放炎症因子，加重动脉粥样硬化，是代谢紊乱的核心表现。
+            - listitem [ref=f1e823]:
+              - strong [ref=f1e824]: 年龄（66岁）
+              - text: ：随着年龄增长，血管自然老化，这是不可改变的因素，但它与其他风险因素叠加，会放大整体风险。
+          - heading "3. TyG指数说明" [level=3] [ref=f1e826]:
+            - text: 3. TyG指数说明
+            - generic [ref=f1e827]:
+              - link "Link to heading":
+                - /url: "#3-ty-g"
+          - paragraph [ref=f1e828]:
+            - text: TyG指数是本次评估中最重要的指标。它就像一个“警报器”，当它亮起红灯（通常≥8.8），就意味着您的身体可能已经处于“胰岛素抵抗”状态。简单说，就是您身体处理糖分的能力下降了，这会导致血糖和甘油三酯升高，直接损伤血管内皮，是动脉粥样硬化的“发动机”。您的TyG指数虽然略低于8.8的极值，但
+            - strong [ref=f1e829]: "8.74"
+            - text: 这个值已经很高，必须立刻重视。
+          - heading "4. 不可改变因素" [level=3] [ref=f1e831]:
+            - text: 4. 不可改变因素
+            - generic [ref=f1e832]:
+              - link "Link to heading":
+                - /url: "#4"
+          - paragraph [ref=f1e833]:
+            - text: 年龄（66岁）和男性性别是您无法改变的。但您完全可以把注意力放在那些
+            - strong [ref=f1e834]: 可以改变
+            - text: 的因素上，比如：通过改善TyG指数和腰臀比，就能抵消很大一部分因年龄增长带来的风险。
+          - heading "5. 保护性因素" [level=3] [ref=f1e836]:
+            - text: 5. 保护性因素
+            - generic [ref=f1e837]:
+              - link "Link to heading":
+                - /url: "#5"
+          - paragraph [ref=f1e838]:
+            - text: 评估中有一个有趣的发现：您的“高密度脂蛋白异常”在模型统计中表现为“降低风险”的贡献。
+            - strong [ref=f1e839]: 但请千万不要误解
+            - text: ，这不是说“好胆固醇”偏低是好事。恰恰相反，您的“好胆固醇”（HDL-C）水平为
+            - strong [ref=f1e840]: 0.95 mmol/L
+            - text: ，低于正常值，本应是风险因素。模型出现这种情况，可能是因为在低风险人群中，“好胆固醇”偏低的情况更常见，而高风险人群往往有其他更强的风险因素（如TyG）占了主导。
+            - strong [ref=f1e841]: 所以，您需要做的不是‘保持’这个异常，而是通过
+            - text: 戒烟、规律有氧运动**来提升它，这才是真正的保护。
+          - heading "6. 特殊说明" [level=3] [ref=f1e843]:
+            - text: 6. 特殊说明
+            - generic [ref=f1e844]:
+              - link "Link to heading":
+                - /url: "#6"
+          - paragraph [ref=f1e845]:
+            - text: 正如上面所说，模型中的“负系数”是一个统计学现象，不代表指标异常是好事。您的
+            - strong [ref=f1e846]: 高密度脂蛋白偏低
+            - text: 和
+            - strong [ref=f1e847]: 淋巴细胞百分数异常（18.0%）
+            - text: 都需要积极干预。淋巴细胞百分数偏低可能提示您身体存在慢性炎症或免疫功能紊乱，这与您退休前长期轮班、精神压力大的工作特点有关，需要排查是否存在慢性感染。
+          - separator [ref=f1e848]
+          - heading "个性化干预方案" [level=3] [ref=f1e850]:
+            - text: 个性化干预方案
+            - generic [ref=f1e851]:
+              - link "Link to heading":
+                - /url: "#b866522d"
+          - heading "1. 饮食管理" [level=3] [ref=f1e853]:
+            - text: 1. 饮食管理
+            - generic [ref=f1e854]:
+              - link "Link to heading":
+                - /url: "#1"
+          - list [ref=f1e855]:
+            - listitem [ref=f1e856]:
+              - strong [ref=f1e857]: 针对TyG指数和腰臀比异常
+              - text: ：建议您采用“低升糖指数”饮食。
+              - strong [ref=f1e858]: 每日原则
+              - text: ：主食一半换成全谷物（如糙米、燕麦、荞麦）；每餐保证有
+              - strong [ref=f1e859]: 一拳头
+              - text: 大小的蛋白质（如去皮鸡胸肉、鱼、豆腐）；多吃深绿色蔬菜和菌菇。
+              - strong [ref=f1e860]: 严格限制
+              - text: ：含糖饮料、糕点、白米饭、白面条、精制米线。这能直接改善胰岛素抵抗和内脏脂肪。
+            - listitem [ref=f1e861]:
+              - strong [ref=f1e862]: 针对高密度脂蛋白偏低
+              - text: ：增加优质脂肪摄入，比如每天一小把坚果（核桃、杏仁）、用橄榄油或亚麻籽油凉拌菜。每周吃
+              - strong [ref=f1e863]: 2-3次
+              - text: 深海鱼（三文鱼、鲭鱼）。
+          - heading "2. 运动建议" [level=3] [ref=f1e865]:
+            - text: 2. 运动建议
+            - generic [ref=f1e866]:
+              - link "Link to heading":
+                - /url: "#2"
+          - paragraph [ref=f1e867]:
+            - text: 考虑到您66岁且之前是久站的地面服务人员，现在退休时间充裕，建议您从
+            - strong [ref=f1e868]: 低强度
+            - text: 开始，循序渐进。
+          - list [ref=f1e869]:
+            - listitem [ref=f1e870]:
+              - strong [ref=f1e871]: 第一阶段（第1-2周）
+              - text: ：每天散步
+              - strong [ref=f1e872]: 30分钟
+              - text: ，或打太极拳、做八段锦。
+            - listitem [ref=f1e873]:
+              - strong [ref=f1e874]: 第二阶段（第3-4周）
+              - text: ：增加快走，达到“微喘但能说话”的强度，每周
+              - strong [ref=f1e875]: 5天
+              - text: ，每次
+              - strong [ref=f1e876]: 30-40分钟
+              - text: 。
+            - listitem [ref=f1e877]:
+              - strong [ref=f1e878]: 第三阶段（1个月后）
+              - text: ：加入核心力量训练，如平板支撑、靠墙静蹲，每周
+              - strong [ref=f1e879]: 2次
+              - text: ，每次
+              - strong [ref=f1e880]: 15分钟
+              - text: 。这能有效减少腹部脂肪，改善腰臀比。
+          - heading "3. 体重管理" [level=3] [ref=f1e882]:
+            - text: 3. 体重管理
+            - generic [ref=f1e883]:
+              - link "Link to heading":
+                - /url: "#3"
+          - paragraph [ref=f1e884]:
+            - text: 您的BMI（24.0）在正常范围上限，但腰臀比异常提示您需要
+            - strong [ref=f1e885]: 重点减腹脂
+            - text: 。建议您在
+            - strong [ref=f1e886]: 3-6个月
+            - text: 内，通过上述饮食和运动，将腰围减少
+            - strong [ref=f1e887]: 5-10厘米
+            - text: 。目标是把腰臀比降到
+            - strong [ref=f1e888]: 0.9以下
+            - text: 。
+          - heading "4. 血压管理" [level=3] [ref=f1e890]:
+            - text: 4. 血压管理
+            - generic [ref=f1e891]:
+              - link "Link to heading":
+                - /url: "#4"
+          - paragraph [ref=f1e892]: 血压目前在正常范围内（130/82 mmHg），建议继续保持定期监测即可。
+          - heading "5. 血脂/血糖/TyG管理" [level=3] [ref=f1e894]:
+            - text: 5. 血脂/血糖/TyG管理
+            - generic [ref=f1e895]:
+              - link "Link to heading":
+                - /url: "#5-ty-g"
+          - list [ref=f1e896]:
+            - listitem [ref=f1e897]:
+              - strong [ref=f1e898]: 针对TyG指数
+              - text: ：核心是改善胰岛素抵抗。除了饮食运动，建议您咨询医生，看是否需要使用改善胰岛素敏感性的药物（如二甲双胍）。
+            - listitem [ref=f1e899]:
+              - strong [ref=f1e900]: 针对高密度脂蛋白偏低
+              - text: ：
+              - strong [ref=f1e901]: 戒烟
+              - text: 是提升HDL-C最有效的方法之一（如果您吸烟的话）。同时，坚持规律有氧运动，比如快走、慢跑。
+          - heading "6. 随访与复查建议" [level=3] [ref=f1e903]:
+            - text: 6. 随访与复查建议
+            - generic [ref=f1e904]:
+              - link "Link to heading":
+                - /url: "#6"
+          - paragraph [ref=f1e905]:
+            - text: 鉴于您属于
+            - strong [ref=f1e906]: 高危
+            - text: 人群，建议您在
+            - strong [ref=f1e907]: 1个月后
+            - text: 复查以下指标：
+          - list [ref=f1e908]:
+            - listitem [ref=f1e909]:
+              - strong [ref=f1e910]: 空腹血糖
+              - text: 和
+              - strong [ref=f1e911]: 甘油三酯
+              - text: （用于重新计算TyG指数）
+            - listitem [ref=f1e912]:
+              - strong [ref=f1e913]: 血脂四项
+              - text: （重点看HDL-C）
+            - listitem [ref=f1e914]:
+              - strong [ref=f1e915]: 淋巴细胞百分数
+          - paragraph [ref=f1e916]:
+            - text: 之后，建议每
+            - strong [ref=f1e917]: 3-6个月
+            - text: 复查一次。
+          - heading "7. 需警惕的症状" [level=3] [ref=f1e919]:
+            - text: 7. 需警惕的症状
+            - generic [ref=f1e920]:
+              - link "Link to heading":
+                - /url: "#7"
+          - paragraph [ref=f1e921]:
+            - text: 如果出现以下任何一种情况，请
+            - strong [ref=f1e922]: 立即就医
+            - text: ：
+          - list [ref=f1e923]:
+            - listitem [ref=f1e924]:
+              - strong [ref=f1e925]: 胸痛、胸闷
+              - text: ，尤其是在活动、劳累或情绪激动时。
+            - listitem [ref=f1e926]:
+              - strong [ref=f1e927]: 不明原因的呼吸困难
+              - text: 。
+            - listitem [ref=f1e928]:
+              - strong [ref=f1e929]: 单侧手臂或腿部突然无力、麻木
+              - text: 。
+            - listitem [ref=f1e930]:
+              - strong [ref=f1e931]: 口角歪斜、言语不清
+              - text: 。
+            - listitem [ref=f1e932]:
+              - strong [ref=f1e933]: 头晕、眼前发黑或晕厥
+              - text: 。
+          - separator [ref=f1e934]
+          - heading "结合职业特点的健康管理" [level=3] [ref=f1e936]:
+            - text: 结合职业特点的健康管理
+            - generic [ref=f1e937]:
+              - link "Link to heading":
+                - /url: "#ccad4fc6"
+          - paragraph [ref=f1e938]:
+            - text: 您在退休前的岗位是
+            - strong [ref=f1e939]: 地面服务人员
+            - text: ，这份工作对您当前的心血管健康有着深远影响。
+          - heading "1. 既往职业因素的可能影响" [level=3] [ref=f1e941]:
+            - text: 1. 既往职业因素的可能影响
+            - generic [ref=f1e942]:
+              - link "Link to heading":
+                - /url: "#1"
+          - list [ref=f1e943]:
+            - listitem [ref=f1e944]:
+              - strong [ref=f1e945]: 轮班制
+              - text: ：长期不规律的作息严重干扰了您的生物钟，是导致
+              - strong [ref=f1e946]: 胰岛素抵抗
+              - text: 和
+              - strong [ref=f1e947]: 代谢紊乱
+              - text: （如TyG指数升高、腹型肥胖）的元凶之一。这种影响在退休后依然会持续一段时间。
+            - listitem [ref=f1e948]:
+              - strong [ref=f1e949]: 久站
+              - text: ：长时间站立导致下肢血液循环不畅，可能增加下肢静脉曲张和血栓风险，而血栓脱落可能引发肺栓塞或脑梗，这与心血管风险相关。
+            - listitem [ref=f1e950]:
+              - strong [ref=f1e951]: 精神压力
+              - text: ：安检或值机工作的高警觉和旅客服务压力，会持续激活您的交感神经，导致血压波动和炎症水平升高，这也是
+              - strong [ref=f1e952]: 淋巴细胞百分数异常
+              - text: 的可能原因。
+          - heading "2. 退休后生活方式调整重点" [level=3] [ref=f1e954]:
+            - text: 2. 退休后生活方式调整重点
+            - generic [ref=f1e955]:
+              - link "Link to heading":
+                - /url: "#2"
+          - list [ref=f1e956]:
+            - listitem [ref=f1e957]:
+              - strong [ref=f1e958]: 重建规律作息
+              - text: ：这是您当前最重要的任务。即使退休了，也要固定起床和睡觉时间，避免白天补觉过长，帮助身体重新建立稳定的生物钟。
+            - listitem [ref=f1e959]:
+              - strong [ref=f1e960]: 关注下肢血管健康
+              - text: ：建议您每晚睡前抬高双腿
+              - strong [ref=f1e961]: 15分钟
+              - text: ，或穿医用弹力袜。如果出现单侧小腿肿胀、疼痛或皮肤颜色改变，要及时就医检查下肢血管。
+            - listitem [ref=f1e962]:
+              - strong [ref=f1e963]: 警惕体重反弹
+              - text: ：退休后体力活动减少，要特别注意控制饮食，防止腹部脂肪快速堆积。
+          - heading "3. 运动安全评估" [level=3] [ref=f1e965]:
+            - text: 3. 运动安全评估
+            - generic [ref=f1e966]:
+              - link "Link to heading":
+                - /url: "#3"
+          - paragraph [ref=f1e967]:
+            - text: 您目前
+            - strong [ref=f1e968]: 适合
+            - text: 进行低至中等强度的运动。但鉴于您年龄超过65岁且长期缺乏规律运动，
+            - strong [ref=f1e969]: 绝对不建议
+            - text: 一开始就进行剧烈运动或长时间运动（如快跑、大重量力量训练）。请严格遵循上述“运动建议”中的循序渐进方案。
+          - heading "4. 民航体检指标关注" [level=3] [ref=f1e971]:
+            - text: 4. 民航体检指标关注
+            - generic [ref=f1e972]:
+              - link "Link to heading":
+                - /url: "#4"
+          - paragraph [ref=f1e973]:
+            - text: 对于退休的地面人员，您需要重点关注
+            - strong [ref=f1e974]: 血脂四项
+            - text: （特别是HDL-C和甘油三酯）、
+            - strong [ref=f1e975]: 空腹血糖
+            - text: （用于计算TyG指数）以及
+            - strong [ref=f1e976]: 淋巴细胞百分数
+            - text: 。这些指标能直接反映您代谢和炎症状态的变化。
+          - heading "5. 职业暴露后遗症的长期管理" [level=3] [ref=f1e978]:
+            - text: 5. 职业暴露后遗症的长期管理
+            - generic [ref=f1e979]:
+              - link "Link to heading":
+                - /url: "#5"
+          - paragraph [ref=f1e980]:
+            - text: 您的工作没有化学品或高空缺氧等特殊暴露。但长期夜班和久站的后遗症，即
+            - strong [ref=f1e981]: 代谢综合征
+            - text: 和
+            - strong [ref=f1e982]: 下肢血管问题
+            - text: ，是需要您长期管理的重点。建议您每年进行一次全面的体检，包括颈动脉超声或下肢血管超声，以早期发现动脉硬化或血栓问题。
+          - separator [ref=f1e983]
+          - blockquote [ref=f1e984]:
+            - paragraph [ref=f1e985]:
+              - strong [ref=f1e986]: 声明
+              - text: ：本报告由AI辅助生成，仅供健康管理参考，不替代专业医疗诊断。如有疑虑请咨询心血管专科医师。
+              - strong [ref=f1e987]: 模型依据
+              - text: ：基于1,047名民航退休职工体检数据构建的Logistic回归模型（训练集AUC=0.8495，5折CV AUC=0.8788）。
+        - separator [ref=f1e992]
+        - heading "💾 报告导出" [level=2] [ref=f1e997]:
+          - text: 💾 报告导出
+          - generic [ref=f1e998]:
+            - link "Link to heading":
+              - /url: "#55e6f2f0"
+        - status [ref=f1e1001]:
+          - generic [ref=f1e1003]:
+            - generic [ref=f1e1004]: ✅
+            - paragraph [ref=f1e1008]: 报告已生成
+        - generic [ref=f1e1010]:
+          - button [ref=f1e1015] [cursor=pointer]:
+            - paragraph [ref=f1e1019]: 📝 Markdown
+          - button [ref=f1e1024] [cursor=pointer]:
+            - paragraph [ref=f1e1028]: 📄 Word
+          - button [ref=f1e1033] [cursor=pointer]:
+            - paragraph [ref=f1e1037]: 📕 PDF
+        - generic [ref=f1e1042]:
+          - text: ⚠️
+          - strong [ref=f1e1043]: 声明
+          - text: ：本报告由AI辅助生成，仅供健康管理参考，不替代专业医疗诊断。如有疑虑请咨询心血管专科医师。
+          - strong [ref=f1e1044]: 模型依据
+          - text: ：基于1,047名民航退休职工体检数据构建的Logistic回归模型（训练集AUC=0.8495，5折CV AUC=0.8788）。
+        - separator [ref=f1e1049]
+        - paragraph [ref=f1e1054]: ASCVD 风险智能评估系统 v1.1 | 基于 TyG 指数与 Logistic 回归 | 民航退休职工心血管风险预测及智能解释 | 曹孙航等
