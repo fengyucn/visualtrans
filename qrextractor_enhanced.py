@@ -15,7 +15,84 @@ import shutil
 import tempfile
 import argparse
 from pathlib import Path
-from pyzbar.pyzbar import decode
+import numpy as np
+
+try:
+    import zxingcpp
+    ZXINGCPP_AVAILABLE = True
+except ImportError:
+    ZXINGCPP_AVAILABLE = False
+
+try:
+    from pyzbar.pyzbar import decode as pyzbar_decode, ZBarSymbol
+    PYZBAR_AVAILABLE = True
+except ImportError:
+    PYZBAR_AVAILABLE = False
+
+
+def _preprocess(gray):
+    """自适应阈值 + 透视校正，用于退化帧重试"""
+    thresh = cv2.adaptiveThreshold(
+        gray, 255, cv2.ADAPTIVE_THRESH_GAUSSIAN_C, cv2.THRESH_BINARY, 11, 2
+    )
+    try:
+        contours, _ = cv2.findContours(thresh, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+        if contours:
+            mc = max(contours, key=cv2.contourArea)
+            approx = cv2.approxPolyDP(mc, 0.02 * cv2.arcLength(mc, True), True)
+            if len(approx) == 4:
+                pts = approx.reshape(4, 2)
+                rect = np.zeros((4, 2), dtype="float32")
+                s = pts.sum(axis=1)
+                rect[0] = pts[np.argmin(s)]
+                rect[2] = pts[np.argmax(s)]
+                d = np.diff(pts, axis=1)
+                rect[1] = pts[np.argmin(d)]
+                rect[3] = pts[np.argmax(d)]
+                ww = int(max(np.hypot(*(rect[2] - rect[3])), np.hypot(*(rect[1] - rect[0]))))
+                hh = int(max(np.hypot(*(rect[1] - rect[2])), np.hypot(*(rect[0] - rect[3]))))
+                dst = np.array([[0, 0], [ww - 1, 0], [ww - 1, hh - 1], [0, hh - 1]], np.float32)
+                return cv2.warpPerspective(gray, cv2.getPerspectiveTransform(rect, dst), (ww, hh))
+    except Exception:
+        pass
+    return gray
+
+
+def decode_frame(frame):
+    """
+    多引擎解码单帧，返回去重后的数据字符串列表。
+    策略：原始灰度 → zxingcpp → pyzbar；失败后预处理重试。
+    """
+    gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY) if frame.ndim == 3 else frame
+
+    def _try(img):
+        texts = []
+        if ZXINGCPP_AVAILABLE:
+            try:
+                for r in zxingcpp.read_barcodes(img):
+                    if r.text:
+                        texts.append(r.text)
+                if texts:
+                    return texts
+            except Exception:
+                pass
+        if PYZBAR_AVAILABLE:
+            try:
+                for r in pyzbar_decode(img, symbols=[ZBarSymbol.QRCODE]):
+                    try:
+                        texts.append(r.data.decode('utf-8'))
+                    except Exception:
+                        continue
+                if texts:
+                    return texts
+            except Exception:
+                pass
+        return []
+
+    texts = _try(gray)
+    if not texts:
+        texts = _try(_preprocess(gray))
+    return texts
 
 def check_ffmpeg():
     """检查系统是否安装了ffmpeg"""
@@ -46,7 +123,7 @@ def extract_frames_with_ffmpeg(video_path, temp_dir, frame_interval=4):
             "ffmpeg", 
             "-i", str(video_path),
             "-vf", f"select=not(mod(n\\,{frame_interval}))",
-            "-vsync", "vfr",
+            "-fps_mode", "vfr",
             "-q:v", "2",  # 高质量JPEG
             str(temp_dir / "frame_%06d.jpg")
         ]
@@ -95,11 +172,11 @@ def extract_qr_from_frames(frame_dir, output_dir):
             continue
             
         # 检测二维码
-        decoded_objects = decode(frame)
-        if decoded_objects:
-            for obj in decoded_objects:
+        decoded_texts = decode_frame(frame)
+        if decoded_texts:
+            for qr_text in decoded_texts:
                 # 获取二维码数据
-                qr_data = obj.data
+                qr_data = qr_text.encode('utf-8')
                 
                 # 检查是否已经处理过相同数据的二维码（基于数据内容而非帧图像）
                 data_hash = hashlib.md5(qr_data).hexdigest()
@@ -155,15 +232,15 @@ def extract_qr_from_video_opencv(video_path, output_dir, frame_interval=4):
             print(f"\r处理进度: {progress:.1f}% ({frame_count}/{total_frames})", end="", flush=True)
 
         # 按间隔处理帧
-        if frame_count % frame_interval != 1:
+        if frame_count % frame_interval != 0:
             continue
 
         # 检测二维码
-        decoded_objects = decode(frame)
-        if decoded_objects:
-            for obj in decoded_objects:
+        decoded_texts = decode_frame(frame)
+        if decoded_texts:
+            for qr_text in decoded_texts:
                 # 获取二维码数据
-                qr_data = obj.data
+                qr_data = qr_text.encode('utf-8')
                 
                 # 检查是否已经处理过相同数据的二维码
                 data_hash = hashlib.md5(qr_data).hexdigest()
