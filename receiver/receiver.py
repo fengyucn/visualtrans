@@ -76,7 +76,7 @@ class QRDatabaseManager:
         self._create_tables()
     
     def _create_tables(self):
-        """创建数据库表"""
+        """创建数据库表（兼容旧库：缺少total列时自动迁移）"""
         with self.lock:
             cursor = self.conn.cursor()
             cursor.execute('''
@@ -87,12 +87,18 @@ class QRDatabaseManager:
                 hash TEXT,
                 source TEXT,
                 timestamp DATETIME,
+                total INTEGER,
                 PRIMARY KEY (id, seq)
             )
             ''')
+            # 旧库迁移：CREATE TABLE IF NOT EXISTS 不会为已存在的表补列
+            cursor.execute('PRAGMA table_info(fragments)')
+            columns = {row['name'] for row in cursor.fetchall()}
+            if 'total' not in columns:
+                cursor.execute('ALTER TABLE fragments ADD COLUMN total INTEGER')
             self.conn.commit()
     
-    def insert_fragment(self, file_id, seq, data, hash_value, source):
+    def insert_fragment(self, file_id, seq, data, hash_value, source, total=None):
         """
         插入一个文件分片
         
@@ -102,6 +108,7 @@ class QRDatabaseManager:
             data: 分片数据
             hash_value: 哈希值
             source: 来源文件
+            total: 声明的总分片数（来自元数据t字段）
         
         Returns:
             bool: 是否成功插入
@@ -110,8 +117,9 @@ class QRDatabaseManager:
             with self.lock:
                 cursor = self.conn.cursor()
                 cursor.execute(
-                    'INSERT OR REPLACE INTO fragments VALUES (?, ?, ?, ?, ?, ?)',
-                    (file_id, seq, data, hash_value, source, datetime.now())
+                    'INSERT OR REPLACE INTO fragments (id, seq, data, hash, source, timestamp, total) '
+                    'VALUES (?, ?, ?, ?, ?, ?, ?)',
+                    (file_id, seq, data, hash_value, source, datetime.now(), total)
                 )
                 self.conn.commit()
             return True
@@ -132,16 +140,16 @@ class QRDatabaseManager:
         with self.lock:
             cursor = self.conn.cursor()
             
-            # 获取总分片数
+            # 获取分片信息：优先使用元数据声明的总数，旧数据回退到MAX(seq)+1
             cursor.execute(
-                'SELECT MAX(seq) as max_seq FROM fragments WHERE id = ?',
+                'SELECT MAX(seq) as max_seq, MAX(total) as declared_total FROM fragments WHERE id = ?',
                 (file_id,)
             )
             result = cursor.fetchone()
             if not result or result['max_seq'] is None:
                 return {"status": "unknown", "message": "未找到文件"}
             
-            total_fragments = result['max_seq'] + 1
+            total_fragments = result['declared_total'] or (result['max_seq'] + 1)
             
             # 获取已接收分片数
             cursor.execute(
@@ -445,7 +453,7 @@ class QRReceiver:
                     continue
                 
                 # 存储分片（存储完整的元数据+数据，而不是仅仅chunk_data）
-                if self.db_manager.insert_fragment(file_id, seq, data, hash_value, str(img_path)):
+                if self.db_manager.insert_fragment(file_id, seq, data, hash_value, str(img_path), total=total):
                     print(f"成功处理分片 {seq+1}/{total} (文件ID: {file_id}, 引擎: {engine})")
                     success = True
                     
@@ -669,7 +677,8 @@ class QRReceiver:
                         file_id, metadata["r"],
                         frag["data"].split("|")[1],
                         metadata["h"],
-                        "redundant_recovery"
+                        "redundant_recovery",
+                        total=metadata.get("t")
                     ):
                         print(f"✓ 使用冗余块恢复分片 {metadata['r']}")
                         recovered_count += 1
