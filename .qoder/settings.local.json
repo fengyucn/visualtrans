@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(/home/admin/.qoder/security-resources/security-scan/bin/security-scan-settings.sh 2>/dev/null)",
+      "Bash(git diff --stat && git check-ignore -v receiver/receiver.py; cat .gitignore)",
+      "Bash(git ls-files | head -30; echo ---; git diff HEAD --stat -- receiver/; echo ---; git show HEAD:receiver/receiver.py | grep -c zxingcpp; grep -c zxingcpp receiver/receiver.py)",
+      "Bash(git add qrextractor_enhanced.py && git commit -m \"$\\(cat <<'EOF'\nqrextractor: 多引擎解码 + 修复 ffmpeg/帧间隔 bug\n\n- zxingcpp 优先、pyzbar 兜底、预处理降级重试，提取率 9/22 → 22/22\n- ffmpeg 9.0 移除 -vsync，改用 -fps_mode vfr\n- 修复 interval=1 时 % 1 恒为 0 导致全部帧被跳过的 bug\nEOF\n\\)\" && git status)",
+      "Bash(~/.qodersec/bin/qodersec review --layer=l3 2>&1)",
+      "Bash(git push origin main && git status)"
+    ]
+  }
+}

@@ -17,7 +17,14 @@ from pathlib import Path
 import py7zr
 import qrcode
 import base64
+import numpy as np
 from PIL import Image, ImageDraw, ImageFont
+
+try:
+    import zxingcpp
+    ZXINGCPP_AVAILABLE = True
+except ImportError:
+    ZXINGCPP_AVAILABLE = False
 
 # 常量定义
 MAX_CHUNK_SIZE = 1212  # QR码版本40最大容量 (实测超过1212会变成版本41)
@@ -25,11 +32,12 @@ MAX_CHUNK_SIZE = 1212  # QR码版本40最大容量 (实测超过1212会变成版
 # 添加项目根目录到路径
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from common.constants import PROTOCOL_VERSION, CHUNK_SIZE, QR_VERSION, QR_ERROR_CORRECTION
+from common.font_utils import find_cjk_font
 
 class QRSender:
     """QR码发送器类"""
     
-    def __init__(self, file_path, output_dir=None, qr_size=708, interval=1.5, redundancy=0.1, chunk_size=None):
+    def __init__(self, file_path, output_dir=None, qr_size=708, interval=1.5, redundancy=0.1, chunk_size=None, encoder='auto'):
         """
         初始化QR发送器
         
@@ -40,12 +48,22 @@ class QRSender:
             interval: 二维码切换间隔（秒）
             redundancy: 冗余分片比例
             chunk_size: 自定义分片大小（可选）
+            encoder: QR编码器 auto/zxing/qrcode（默认auto，zxing不可用时回退qrcode）
         """
         self.file_path = Path(file_path)
         self.output_dir = Path(output_dir) if output_dir else None
         self.qr_size = qr_size
         self.interval = interval
         self.redundancy = redundancy
+        
+        if encoder not in ('auto', 'zxing', 'qrcode'):
+            raise ValueError(f"不支持的编码器: {encoder} (可选: auto/zxing/qrcode)")
+        if encoder == 'zxing' and not ZXINGCPP_AVAILABLE:
+            raise ValueError("指定了zxing编码器但未安装zxing-cpp (pip install zxing-cpp)")
+        self.encoder = 'zxing' if encoder == 'auto' and ZXINGCPP_AVAILABLE else encoder
+        if self.encoder == 'auto':
+            self.encoder = 'qrcode'
+        self._font = None
         
         # 验证分片大小
         if chunk_size and chunk_size > MAX_CHUNK_SIZE:
@@ -63,7 +81,6 @@ class QRSender:
         # 创建文件ID
         self.file_id = str(uuid.uuid4())[:8]  # 短UUID
         self.chunks = []
-        self.qr_codes = []
         
         # 如果指定了输出目录，确保它存在
         if self.output_dir:
@@ -198,53 +215,80 @@ class QRSender:
         
         return result
     
+    def _render_qr_zxing(self, chunk):
+        """使用zxing-cpp (C++) 生成QR码位图，比纯Python qrcode库快约60倍"""
+        try:
+            barcode = zxingcpp.create_barcode(chunk, zxingcpp.BarcodeFormat.QRCode, ec_level='H')
+        except ValueError as e:
+            raise ValueError(f"数据块太大，无法生成QR码: {e}")
+        matrix = np.array(barcode.to_image(scale=1))
+        img = Image.fromarray(matrix, mode='L')
+        return img.resize((self.qr_size, self.qr_size), Image.BICUBIC)
+
+    def _render_qr_qrcode(self, chunk):
+        """使用纯Python qrcode库生成QR码（回退路径）"""
+        qr = qrcode.QRCode(
+            version=QR_VERSION,
+            error_correction=QR_ERROR_CORRECTION,
+            box_size=4,
+            border=4,
+        )
+        qr.add_data(chunk, optimize=0)
+        try:
+            qr.make(fit=True if QR_VERSION is None else False)
+        except qrcode.exceptions.DataOverflowError:
+            raise ValueError(f"数据块太大，无法生成QR码 (大小: {len(chunk)})")
+        img = qr.make_image(fill_color="black", back_color="white")
+        return img.resize((self.qr_size, self.qr_size), Image.BICUBIC)
+
+    def _get_font(self):
+        if self._font is None:
+            path = find_cjk_font()
+            if path:
+                try:
+                    self._font = ImageFont.truetype(path, 20)
+                except IOError:
+                    pass
+            if self._font is None:
+                try:
+                    self._font = ImageFont.truetype("DejaVuSans.ttf", 20)
+                except IOError:
+                    self._font = ImageFont.load_default()
+        return self._font
+
+    def render_chunk(self, i):
+        """
+        按需渲染第i个数据块的QR码图像（含进度信息）
+        
+        供显示循环流式调用，避免全量图像驻留内存。
+        """
+        chunk = self.chunks[i]
+        if len(chunk) > MAX_CHUNK_SIZE:
+            raise ValueError(f"数据块{i}大小({len(chunk)})超出最大限制({MAX_CHUNK_SIZE})，请减小分片大小")
+        
+        if self.encoder == 'zxing':
+            img = self._render_qr_zxing(chunk)
+        else:
+            img = self._render_qr_qrcode(chunk)
+        
+        return self.add_info_to_image(img, i + 1, len(self.chunks))
+
     def generate_qr_codes(self):
-        """为每个数据块生成QR码"""
-        print(f"正在生成QR码 (共{len(self.chunks)}个数据块)...")
-        qr_codes = []
+        """为每个数据块生成QR码（全量列表，兼容旧接口；显示路径请用render_chunk流式渲染）"""
+        print(f"正在生成QR码 (共{len(self.chunks)}个数据块, 编码器: {self.encoder})...")
         start_time = time.time()
-        
-        for i, chunk in enumerate(self.chunks):
-            # 校验数据块大小
-            if len(chunk) > MAX_CHUNK_SIZE:
-                raise ValueError(f"数据块{i}大小({len(chunk)})超出最大限制({MAX_CHUNK_SIZE})，请减小分片大小")
-                
-            # 创建QR码
-            qr = qrcode.QRCode(
-                version=QR_VERSION,
-                error_correction=QR_ERROR_CORRECTION,
-                box_size=4,
-                border=4,
-            )
-            
-            # 检查数据块大小是否超过限制
-            if len(chunk) > self.chunk_size:
-                raise ValueError(f"数据块{i}大小({len(chunk)})超出限制({self.chunk_size})")
-            # 添加数据并生成QR码
-            qr.add_data(chunk, optimize=0)
-            try:
-                # 强制使用指定版本或自动适应
-                qr.make(fit=True if QR_VERSION is None else False)
-                print(f"进度: {i+1}/{len(self.chunks)}", end='\r')
-            except qrcode.exceptions.DataOverflowError:
-                # 如果数据溢出，报错而不是跳过
-                raise ValueError(f"数据块 {i+1} 太大，无法生成QR码 (大小: {len(chunk)})")
-            
-            # 生成图像
-            img = qr.make_image(fill_color="black", back_color="white")
-            img = img.resize((self.qr_size, self.qr_size))
-
-            # 添加进度信息
-            img_with_info = self.add_info_to_image(img, i+1, len(self.chunks))
-            qr_codes.append(img_with_info)
-
-            # 如果指定了输出目录，保存图像
-            if self.output_dir:
-                img_path = self.output_dir / f"qr_{self.file_id}_{i:04d}.png"
-                img_with_info.save(img_path)
-                print(f"已保存: {img_path}")
-        
+        qr_codes = [self.render_chunk(i) for i in range(len(self.chunks))]
+        print(f"生成完成，耗时: {time.time() - start_time:.2f}秒")
         return qr_codes
+
+    def save_qr_codes(self):
+        """将所有QR码保存为PNG（低压缩级别以加速写入）"""
+        print(f"正在保存QR码到: {self.output_dir} ...")
+        for i in range(len(self.chunks)):
+            img = self.render_chunk(i)
+            img_path = self.output_dir / f"qr_{self.file_id}_{i:04d}.png"
+            img.save(img_path, compress_level=1)
+        print(f"已保存 {len(self.chunks)} 个QR码")
 
     def add_info_to_image(self, img, current, total):
         """在QR码图像上添加进度信息"""
@@ -255,18 +299,13 @@ class QRSender:
 
         # 添加文本
         draw = ImageDraw.Draw(new_img)
-        try:
-            font = ImageFont.truetype("DejaVuSans.ttf", 20)
-        except IOError:
-            font = ImageFont.load_default()
-
         text = f"文件: {self.file_path.name} ({current}/{total})"
-        draw.text((10, img.height + 10), text, fill='black', font=font)
+        draw.text((10, img.height + 10), text, fill='black', font=self._get_font())
 
         return new_img
   
     def process(self):
-        """处理文件并生成QR码序列"""
+        """处理文件：压缩 → Base85 → 分片。QR图像由render_chunk按需渲染"""
         start_time = time.time()
         
         # 压缩文件
@@ -278,9 +317,6 @@ class QRSender:
         # 分片
         self.chunks = self.split_into_chunks(encoded_data)
         
-        # 生成QR码
-        self.qr_codes = self.generate_qr_codes()
-        
         # 删除临时压缩文件
         compressed_file.unlink()
         
@@ -288,8 +324,9 @@ class QRSender:
         print(f"处理完成，耗时: {end_time - start_time:.2f}秒")
         print(f"文件ID: {self.file_id}")
         print(f"总分片数: {len(self.chunks)}")
+        print(f"编码器: {self.encoder}")
         
-        return self.qr_codes
+        return self.chunks
     
     def run(self, display=True):
         """
@@ -298,14 +335,21 @@ class QRSender:
         Args:
             display: 是否自动显示QR码序列（默认True）
         """
-        qr_codes = self.process()
+        self.process()
+
+        if self.output_dir:
+            self.save_qr_codes()
 
         if display:
-            # 导入显示模块并显示QR码（QR码已包含进度信息）
-            from qr_display import display_qr_codes
-            display_qr_codes(qr_codes, self.interval)
+            # 流式显示：按需渲染，内存O(1)
+            from qr_display import QRDisplay
+            QRDisplay(
+                interval=self.interval,
+                frame_provider=self.render_chunk,
+                total=len(self.chunks),
+            ).display()
 
-        return qr_codes
+        return len(self.chunks)
 
 
 def main():
@@ -317,6 +361,8 @@ def main():
     parser.add_argument("--interval", type=float, default=1.5, help="QR码切换间隔 (默认: 1.5秒)")
     parser.add_argument("--redundancy", type=float, default=0.1, help="冗余分片比例 (默认: 0.1)")
     parser.add_argument("--chunk-size", type=int, help="分片大小 (默认: 使用常量定义的800，最大不超过1212)")
+    parser.add_argument("--encoder", choices=["auto", "zxing", "qrcode"], default="auto",
+                        help="QR编码器 (默认: auto，优先zxing-cpp，不可用时回退qrcode库)")
     parser.add_argument("--debug", action="store_true", help="启用调试模式")
     
     args = parser.parse_args()
@@ -338,7 +384,8 @@ def main():
             qr_size=args.size,
             interval=args.interval,
             redundancy=args.redundancy,
-            chunk_size=args.chunk_size
+            chunk_size=args.chunk_size,
+            encoder=args.encoder
         )
         sender.run()
     except Exception as e:

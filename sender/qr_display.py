@@ -14,23 +14,35 @@ import argparse
 import pygame
 from PIL import Image
 
+# 添加项目根目录到路径
+sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from common.font_utils import find_cjk_font
+
 
 class QRDisplay:
     """QR码显示器类"""
 
-    def __init__(self, qr_codes, interval=1.5):
+    def __init__(self, qr_codes=None, interval=1.5, frame_provider=None, total=None):
         """
         初始化QR显示器
 
         Args:
-            qr_codes: QR码图像列表
+            qr_codes: QR码图像列表（与frame_provider二选一）
             interval: QR码切换间隔（秒）
+            frame_provider: 按需渲染函数 provider(index) -> PIL图像（流式，内存O(1)）
+            total: 分片总数（使用frame_provider时必填）
         """
-        self.qr_codes = qr_codes
+        if qr_codes is not None:
+            if not qr_codes:
+                raise ValueError("QR码列表不能为空")
+            self.total = len(qr_codes)
+            self.frame_provider = lambda i: qr_codes[i]
+        else:
+            if frame_provider is None or not total:
+                raise ValueError("需要提供qr_codes列表或frame_provider+total")
+            self.total = total
+            self.frame_provider = frame_provider
         self.interval = interval
-
-        if not self.qr_codes:
-            raise ValueError("QR码列表不能为空")
 
     def display(self):
         """显示QR码序列（全屏）"""
@@ -44,10 +56,16 @@ class QRDisplay:
         pygame.display.set_caption("QR文件传输 - 发送方")
 
         clock = pygame.time.Clock()
+        font_path = find_cjk_font()
+        if font_path:
+            font = pygame.font.Font(font_path, 24)
+        else:
+            font = pygame.font.SysFont(None, 24)
         running = True
         paused = False
-        current_frame = 0
-        last_update = time.time()
+        current_frame = -1
+        qr_surface = None
+        last_update = 0.0
         speed_multiplier = 1.0
 
         # 主循环
@@ -70,26 +88,24 @@ class QRDisplay:
 
             # 更新帧
             if not paused and time.time() - last_update > self.interval / speed_multiplier:
-                current_frame = (current_frame + 1) % len(self.qr_codes)
+                current_frame = (current_frame + 1) % self.total
                 last_update = time.time()
+                qr_surface = None  # 触发重新渲染
+
+            # 按需渲染当前帧（流式provider时不预生成全量图像）
+            if qr_surface is None:
+                img = self.frame_provider(current_frame)
+                qr_surface = pygame.image.fromstring(img.tobytes(), img.size, img.mode)
 
             # 清屏
             screen.fill((255, 255, 255))
-
-            # 显示当前QR码
-            qr_surface = pygame.image.fromstring(
-                self.qr_codes[current_frame].tobytes(),
-                self.qr_codes[current_frame].size,
-                self.qr_codes[current_frame].mode
-            )
 
             # 居中显示
             qr_rect = qr_surface.get_rect(center=(screen_width//2, screen_height//2))
             screen.blit(qr_surface, qr_rect)
 
             # 显示控制信息
-            font = pygame.font.SysFont(None, 24)
-            status_text = f"{'暂停中' if paused else '播放中'} | 速度: {speed_multiplier:.1f}x | 按空格键暂停/继续 | 上/下键调整速度 | ESC退出"
+            status_text = f"{'暂停中' if paused else '播放中'} | {current_frame+1}/{self.total} | 速度: {speed_multiplier:.1f}x | 按空格键暂停/继续 | 上/下键调整速度 | ESC退出"
             status_surface = font.render(status_text, True, (0, 0, 0))
             screen.blit(status_surface, (10, screen_height - 30))
 
